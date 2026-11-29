@@ -1,0 +1,79 @@
+{
+ "deck": "Photosynthesis",
+ "cards": [
+  {
+   "id": "C1",
+   "front": "What are the inputs and outputs of photosynthesis?",
+   "back": "Inputs: carbon dioxide, water, light. Outputs: glucose and oxygen.",
+   "objective": "O1",
+   "tags": [
+    "bio"
+   ]
+  },
+  {
+   "id": "C2",
+   "front": "Where do the light reactions happen?",
+   "back": "In the thylakoid membranes of the chloroplast.",
+   "objective": "O2",
+   "tags": [
+    "bio"
+   ]
+  },
+  {
+   "id": "C3",
+   "front": "Where does the oxygen from photosynthesis come from?",
+   "back": "From splitting water, not from carbon dioxide.",
+   "objective": "O2",
+   "tags": [
+    "bio"
+   ]
+  },
+  {
+   "id": "C4",
+   "front": "The Calvin cycle takes place in the {{c1::stroma}}.",
+   "back": "stroma",
+   "cloze": true,
+   "objective": "O3",
+   "tags": [
+    "bio"
+   ]
+  },
+  {
+   "id": "C5",
+   "front": "Why does the Calvin cycle stop soon after the light goes out?",
+   "back": "It runs out of ATP and NADPH made by the light reactions.",
+   "objective": "O3",
+   "tags": [
+    "bio"
+   ]
+  },
+  {
+   "id": "C6",
+   "front": "What is a limiting factor?",
+   "back": "The factor in shortest supply, which sets the maximum rate of the process.",
+   "objective": "O4",
+   "tags": [
+    "bio"
+   ]
+  },
+  {
+   "id": "C7",
+   "front": "Chlorophyll absorbs mostly {{c1::red}} and {{c2::blue}} light.",
+   "back": "red and blue",
+   "cloze": true,
+   "objective": "O2",
+   "tags": [
+    "bio"
+   ]
+  },
+  {
+   "id": "C8",
+   "front": "What happens to the rate of photosynthesis at very high temperature?",
+   "back": "It falls, because the enzymes are damaged.",
+   "objective": "O4",
+   "tags": [
+    "bio"
+   ]
+  }
+ ]
+}

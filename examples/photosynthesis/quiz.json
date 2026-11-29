@@ -1,0 +1,150 @@
+{
+ "title": "Photosynthesis basics",
+ "level": "high school",
+ "time_limit_minutes": 15,
+ "objectives": [
+  {
+   "id": "O1",
+   "text": "State the overall equation and the inputs and outputs"
+  },
+  {
+   "id": "O2",
+   "text": "Describe where the light reactions happen and what they produce"
+  },
+  {
+   "id": "O3",
+   "text": "Explain the Calvin cycle and its dependence on the light reactions"
+  },
+  {
+   "id": "O4",
+   "text": "Predict how light, CO2 and temperature change the rate"
+  }
+ ],
+ "items": [
+  {
+   "id": "Q1",
+   "objective": "O1",
+   "type": "mcq",
+   "difficulty": 1,
+   "prompt": "Which pair are the INPUTS of photosynthesis?",
+   "options": [
+    "Glucose and oxygen",
+    "Carbon dioxide and water",
+    "Oxygen and water",
+    "Glucose and carbon dioxide"
+   ],
+   "answer": 1,
+   "explanation": "Photosynthesis takes in carbon dioxide and water (plus light) and produces glucose and oxygen."
+  },
+  {
+   "id": "Q2",
+   "objective": "O1",
+   "type": "short",
+   "difficulty": 1,
+   "prompt": "Name the sugar that photosynthesis produces (give its common name).",
+   "answer": "glucose",
+   "accept": [
+    "glucose",
+    "c6h12o6"
+   ],
+   "explanation": "Glucose, C6H12O6, is the sugar made in the Calvin cycle (via a three-carbon sugar that is then combined)."
+  },
+  {
+   "id": "Q3",
+   "objective": "O2",
+   "type": "mcq",
+   "difficulty": 1,
+   "prompt": "Where do the light reactions take place?",
+   "options": [
+    "Stroma",
+    "Nucleus",
+    "Thylakoid membranes",
+    "Cell wall"
+   ],
+   "answer": 2,
+   "explanation": "The light reactions happen in the thylakoid membranes of the chloroplast. The stroma is where the Calvin cycle runs."
+  },
+  {
+   "id": "Q4",
+   "objective": "O2",
+   "type": "mcq",
+   "difficulty": 2,
+   "prompt": "The oxygen released by a plant comes from which molecule?",
+   "options": [
+    "Carbon dioxide",
+    "Glucose",
+    "Chlorophyll",
+    "Water"
+   ],
+   "answer": 3,
+   "explanation": "Light energy is used to split water, which releases oxygen. The oxygen does not come from carbon dioxide."
+  },
+  {
+   "id": "Q5",
+   "objective": "O2",
+   "type": "multi",
+   "difficulty": 2,
+   "prompt": "Which of these are products of the light reactions? (choose all that apply)",
+   "options": [
+    "ATP",
+    "Glucose",
+    "NADPH",
+    "Oxygen"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "The light reactions make ATP, NADPH and oxygen. Glucose is made later, in the Calvin cycle."
+  },
+  {
+   "id": "Q6",
+   "objective": "O3",
+   "type": "tf",
+   "difficulty": 2,
+   "prompt": "True or false: The Calvin cycle can keep running for a long time with no light because it does not use light directly.",
+   "answer": false,
+   "explanation": "False. It does not use light directly, but it needs ATP and NADPH from the light reactions, so it stops soon after the light is off."
+  },
+  {
+   "id": "Q7",
+   "objective": "O3",
+   "type": "explain",
+   "difficulty": 3,
+   "prompt": "In two or three sentences, explain how the light reactions and the Calvin cycle depend on each other.",
+   "rubric": [
+    "The light reactions produce ATP and NADPH",
+    "The Calvin cycle uses ATP and NADPH (and CO2) to make sugar",
+    "The Calvin cycle stops or slows without the light reactions"
+   ],
+   "explanation": "The light reactions capture light energy as ATP and NADPH, and the Calvin cycle uses them with carbon dioxide to build sugar, so it slows or stops when the light reactions stop."
+  },
+  {
+   "id": "Q8",
+   "objective": "O4",
+   "type": "mcq",
+   "difficulty": 2,
+   "prompt": "A plant is in bright light at a comfortable temperature, but the rate of photosynthesis is low. Which change is most likely to raise the rate?",
+   "options": [
+    "Increase carbon dioxide",
+    "Reduce the water to nothing",
+    "Make the room colder",
+    "Use green light only"
+   ],
+   "answer": 0,
+   "explanation": "With plenty of light and a good temperature, carbon dioxide is the likely limiting factor, so more of it raises the rate. Green light is mostly reflected, so it is the least useful colour."
+  },
+  {
+   "id": "Q9",
+   "objective": "O4",
+   "type": "numeric",
+   "difficulty": 3,
+   "prompt": "Doubling the distance from a lamp divides the light intensity by 4. A plant makes 24 bubbles a minute at 10 cm, and the rate is proportional to light intensity. How many bubbles a minute at 20 cm?",
+   "answer": 6,
+   "tolerance": 0.01,
+   "unit": "bubbles/min",
+   "explanation": "24 divided by 4 is 6 bubbles a minute."
+  }
+ ]
+}
