@@ -3,8 +3,9 @@
 
   ledger_check.py ledger.md
 
-Reads table rows whose first cell is L1, L2, ... and whose Status cell is OPEN, PASS, FAIL or BLOCKED.
-Exit 1 while anything is OPEN or FAIL. BLOCKED is allowed but listed, since it needs the learner.
+Reads table rows whose first cell is L1, L2, ... and whose Status cell is OPEN, PASS, FAIL, BLOCKED, N/A or WITHHELD.
+Exit 1 while anything is OPEN or FAIL. BLOCKED (needs the learner), N/A (cannot apply, say why) and
+WITHHELD (held back on purpose, e.g. a graded essay under the integrity rule) are allowed but listed.
 """
 import re
 import sys
@@ -23,7 +24,7 @@ def main():
     for line in text.split("\n"):
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) >= 3 and re.fullmatch(r"L\d+", cells[0]):
-            status = next((c.upper() for c in cells[1:] if c.upper() in ("OPEN", "PASS", "FAIL", "BLOCKED")), None)
+            status = next((c.upper() for c in cells[1:] if c.upper() in ("OPEN", "PASS", "FAIL", "BLOCKED", "N/A", "WITHHELD")), None)
             rows.append((cells[0], status, cells[2]))
     if not rows:
         print("no ledger rows found (expected a table whose first cell is L1, L2, ...)")
@@ -37,7 +38,8 @@ def main():
     if any(r[1] in ("OPEN", "FAIL", None) for r in rows):
         print("LEDGER: NOT DONE")
         return 1
-    print("LEDGER: DONE" + (" (some BLOCKED, tell the learner)" if tally.get("BLOCKED") else ""))
+    extra = [k for k in ("BLOCKED", "N/A", "WITHHELD") if tally.get(k)]
+    print("LEDGER: DONE" + (" (%s: say so in the report)" % ", ".join(extra) if extra else ""))
     return 0
 
 

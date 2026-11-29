@@ -121,6 +121,31 @@ print("ok")
 PY
 [ $? = 0 ] && ok "page check catches external requests; hostile markdown is escaped" || bad "page safety"
 
+echo "trial-found bugs stay fixed"
+py "$S/lesson_review.py" "$EX/lesson.md" --out "$T/rv2" >/dev/null
+printf '\n## M001 | MAJOR | fixed\nLocation: P003\n\n## M002 | MINOR | accepted\nLocation: P004\nReason: single source\n' >> "$T/rv2/issues.md"
+py "$S/lesson_review.py" "$EX/lesson.md" --out "$T/rv2" --tick P001-P005 --note "read these five and verified facts" >/dev/null
+[ "$(grep -c '^## M00' "$T/rv2/issues.md")" = "2" ] && ok "issue blocks survive a tick run" || bad "issue blocks were deleted"
+py "$S/lesson_review.py" "$EX/lesson.md" --out "$T/rv3" >/dev/null
+py "$S/lesson_review.py" "$EX/lesson.md" --out "$T/rv3" --tick all --note "read everything and checked facts" >/dev/null
+sed 's/^## Why it matters$/## Why it matters\nAn inserted paragraph that was not in the original lesson at all.\n/' "$EX/lesson.md" > "$T/ins.md"
+py "$S/lesson_review.py" "$T/ins.md" --out "$T/rv3" | grep -q "1 to read" && ok "insert leaves exactly 1 unit to read" || bad "insert un-ticked other units"
+expect 0 "a low reading grade is not a failure" py "$S/lesson_lint.py" "$EX/lesson.md" --quiz "$EX/quiz.json" --level 12
+out="$(py "$S/grade_quiz.py" "$EX/quiz.json" "$EX/answers.sample.json" --dry-run)"
+echo "$out" | grep -q "DRY RUN" && ok "dry-run is labeled" || bad "dry-run banner"
+expect 2 "dry-run refuses --progress" py "$S/grade_quiz.py" "$EX/quiz.json" "$EX/answers.sample.json" --dry-run --progress "$T/nope.json"
+[ ! -e "$T/nope.json" ] && ok "dry-run wrote nothing" || bad "dry-run wrote a file"
+py "$S/quiz_blind.py" "$EX/quiz.json" --out "$T/blind.md" >/dev/null
+if grep -qiE 'explanation|rubric|splits? water|stroma\.' "$T/blind.md"; then bad "blind quiz leaks answers"; else ok "blind quiz has no explanations or keys"; fi
+grep -q "Which pair are the INPUTS" "$T/blind.md" && ok "blind quiz keeps the questions" || bad "blind quiz missing questions"
+printf '| ID | Kind | Requirement | Status | Evidence |\n|--|--|--|--|--|\n| L1 | Asked | write the essay | WITHHELD | integrity rule |\n| L2 | Implied | level fits | N/A | learner absent |\n| L3 | Implied | facts verified | PASS | sources.md |\n' > "$T/led3.md"
+expect 0 "ledger WITHHELD and N/A are done" py "$S/ledger_check.py" "$T/led3.md"
+py "$S/lesson_review.py" "$EX/lesson.md" --out "$T/rv3" >/dev/null
+cp "$T/rv3/issues.md" "$T/acc.md"; printf '\n## M009 | MAJOR | accepted\nReason: single source\n' >> "$T/acc.md"
+py "$S/issue_register.py" "$T/acc.md" --gate | grep -q "GATE: PASS" && ok "accepted MAJOR does not block the gate" || bad "accepted status"
+printf '# T\n\n## Objectives\n- O1: one\n\n## Worked example\n- the first thing here\n- the second thing here\n- the third thing here\n- the fourth thing here\n- the fifth thing here\n- the sixth thing here\n- the seventh thing here\n- the eighth thing here\n- the ninth thing here\n- the tenth thing here\n- the eleventh thing here\n\n## Recap\n- r\n' > "$T/bul.md"
+py "$S/lesson_lint.py" "$T/bul.md" | grep -q "over 40 words" && bad "bullets merged into one long sentence" || ok "bullets are not merged into one sentence"
+
 echo
 echo "passed $pass, failed $fail"
 [ "$fail" = 0 ]

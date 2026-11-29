@@ -7,8 +7,9 @@
   srs.py grade progress.json CARD_ID {again|hard|good|easy|0-5} [--date DATE]
   srs.py stats progress.json [--date DATE]
 
-schedule  expanding review dates after a first study day; with --exam-date it keeps only dates before the exam
-          and always adds a review the day before it.
+schedule  --start is the day of the FIRST STUDY session. It prints the review dates that follow it (expanding
+          intervals; with --exam-date only dates before the exam, plus a review the day before it). It only
+          adds a "review_schedule" key to progress.json, so run it before or after `init`, either order is fine.
 Card scheduling follows SM-2: again=1, hard=3, good=4, easy=5; quality under 3 resets the card to tomorrow.
 """
 import argparse
@@ -79,6 +80,8 @@ def main():
         if a.cmd == "schedule":
             ivs = [int(x) for x in a.intervals.split(",") if x.strip()]
             dates = schedule(d(a.start), d(a.exam_date) if a.exam_date else None, ivs)
+            print("# first study day: %s%s" % (a.start, ("   exam: " + a.exam_date) if a.exam_date else ""))
+            print("# review dates:")
             for x in dates:
                 print(x.isoformat())
             if a.progress:

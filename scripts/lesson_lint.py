@@ -4,7 +4,9 @@
   lesson_lint.py lesson.md [--quiz quiz.json] [--level 10] [--max-words 1800]
 
 FAIL: no title, no objectives (O1, O2 ...), no worked example, no recap, leftover [TODO-SOURCE] or
-placeholders, an objective the quiz never tests, reading level far from --level.
+placeholders, an objective the quiz never tests, reading level more than 6 grades ABOVE --level.
+A low reading grade is never a failure (code-heavy or short-sentence lessons score low); it only warns when
+it is more than 6 grades below the target, in case the lesson is too simple.
 WARN: no common-mistakes or practice section, long sentences or paragraphs, too many words,
 quiz objectives the lesson does not state. It checks form, not truth: the teacher's read checks facts.
 """
@@ -27,6 +29,7 @@ def syllables(word):
 
 def prose_only(text):
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"^(\s*(?:[-*+]|\d+[.)])\s+.*?)(?<![.!?:])\s*$", r"\1.", text, flags=re.M)
     text = re.sub(r"`[^`]*`", " ", text)
     text = re.sub(r"\$\$.*?\$\$", " ", text, flags=re.S)
     text = re.sub(r"\$[^$\n]+\$", " ", text)
@@ -41,7 +44,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file")
     ap.add_argument("--quiz")
-    ap.add_argument("--level", type=float, help="target reading grade level")
+    ap.add_argument("--level", type=float, help="the MAXIMUM reading grade you want (from the Brief); only text that is too hard is flagged")
     ap.add_argument("--max-words", type=int, default=1800)
     a = ap.parse_args()
     try:
@@ -88,11 +91,13 @@ def main():
         grade = 0.39 * (nwords / float(len(sentences))) + 11.8 * (syl / float(nwords)) - 15.59
         print("reading level: grade %.1f (%d words, %d sentences)" % (grade, nwords, len(sentences)))
         if a.level is not None:
-            d = abs(grade - a.level)
+            d = grade - a.level
             if d > 6:
-                fails.append("reading level %.1f is far from the target %.1f" % (grade, a.level))
+                fails.append("reading level %.1f is far above the maximum %.1f; shorten sentences and define terms" % (grade, a.level))
             elif d > 3:
-                warns.append("reading level %.1f differs from the target %.1f" % (grade, a.level))
+                warns.append("reading level %.1f is above the target %.1f" % (grade, a.level))
+            elif d < -6:
+                warns.append("reading level %.1f is far below %.1f; fine for beginners, but check it is not too simple" % (grade, a.level))
     if nwords > a.max_words:
         warns.append("%d words; the limit is %d. Split into sessions or cut" % (nwords, a.max_words))
     long_s = [s for s in sentences if len(s.split()) > 40]

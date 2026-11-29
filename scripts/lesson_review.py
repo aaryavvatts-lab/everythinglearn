@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Number every unit of a lesson for the teacher's read. Standard library only.
 
-  lesson_review.py lesson.md --out qc/review/
-  lesson_review.py lesson.md --out qc/review/ --tick P001-P004,P007 --note "checked facts against sources"
+  lesson_review.py lesson.md --out learn/<topic>/qc/review/
+  lesson_review.py lesson.md --out learn/<topic>/qc/review/ --tick P001-P004,P007 --note "checked facts against sources"
+  lesson_review.py lesson.md --out learn/<topic>/qc/review/ --tick all --note "..."   (final pass, only after you really read every unit)
 
 A unit is a paragraph, a list item, a table row or a fenced code block. Headings are not units; they
-give each unit its section. Writes OUT/units.md (every unit with its ID) and OUT/issues.md (your issue
-blocks plus a Coverage checklist). Re-running keeps ticks for units whose text did not change and
-un-ticks the ones that did. Read every unit, then tick it with a note. Gate with issue_register.py.
+give each unit its section. Writes OUT/units.md (every unit with its ID) and OUT/issues.md.
+
+issues.md is yours: write issue blocks (`## M001 | MAJOR | open`) anywhere in it. This script only
+rewrites the Coverage checklist and keeps every other line, so issue blocks are never lost.
+
+Ticks follow the TEXT of a unit, not its number: insert a paragraph and the later units keep their ticks
+(with their new IDs); edit a unit and only that unit goes back to unread.
 """
 import argparse
 import hashlib
@@ -63,6 +68,7 @@ def h(s):
 
 
 COV_RE = re.compile(r"^- \[( |x)\] (P\d+) \(([0-9a-f]{8})\)(.*)$")
+DEFAULT_HEAD = "# Issues\n\nOne block per issue, header line exactly: `## M001 | MAJOR | open` (statuses: open, fixed, blocked, accepted, out-of-scope).\n"
 
 
 def parse_ids(spec):
@@ -80,82 +86,84 @@ def parse_ids(spec):
     return out
 
 
+def read_existing(path):
+    """Return (kept_text, ticked_pool). kept_text is everything except the Coverage checklist lines."""
+    if not os.path.exists(path):
+        return DEFAULT_HEAD, {}
+    text = open(path, encoding="utf-8").read()
+    kept, pool = [], {}
+    in_cov = False
+    for ln in text.split("\n"):
+        if ln.strip() == "## Coverage":
+            in_cov = True
+            continue
+        m = COV_RE.match(ln)
+        if m:
+            if m.group(1) == "x":
+                pool.setdefault(m.group(3), []).append(m.group(4))
+            continue
+        if in_cov and ln.startswith("## ") :
+            in_cov = False
+        kept.append(ln)
+    body = "\n".join(kept).strip("\n")
+    return (body + "\n") if body.strip() else DEFAULT_HEAD, pool
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--tick", help="IDs or ranges to mark reviewed, e.g. P001-P004,P009, or the word all (only after you really read every unit)")
+    ap.add_argument("--tick", help="IDs or ranges to mark reviewed, e.g. P001-P004,P009, or the word all")
     ap.add_argument("--note", help="what you checked (required with --tick, 8+ characters)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     issues_path = os.path.join(a.out, "issues.md")
-    existing = open(issues_path, encoding="utf-8").read() if os.path.exists(issues_path) else ""
-    head, _, cov_old = existing.partition("\n## Coverage\n")
-    if not head.strip():
-        head = "# Issues\n\nOne block per issue, header line exactly: `## M001 | MAJOR | open`\n"
-    old = {}
-    for ln in cov_old.split("\n"):
-        m = COV_RE.match(ln)
-        if m:
-            old[m.group(2)] = (m.group(1), m.group(3), m.group(4))
+    kept_text, pool = read_existing(issues_path)
+    text = open(a.file, encoding="utf-8").read()
+    units = split_units(text)
 
+    tick_ids = set()
     if a.tick:
         if not a.note or len(a.note.strip()) < 8:
             print("--tick needs --note with at least 8 characters saying what you checked")
             return 2
-        text = open(a.file, encoding="utf-8").read()
-        units = split_units(text)
-        ids = set("P%03d" % n for n in range(1, len(units) + 1)) if a.tick.strip().lower() == "all" else parse_ids(a.tick)
-        new = {}
-        for n, (sec, body) in enumerate(units, 1):
-            pid = "P%03d" % n
-            hh = h(body)
-            prev = old.get(pid)
-            if pid in ids:
-                new[pid] = ("x", hh, " " + body[:60].replace("\n", " ") + " :: " + a.note.strip())
-            elif prev and prev[1] == hh:
-                new[pid] = prev
-            else:
-                new[pid] = (" ", hh, " " + body[:60].replace("\n", " "))
-        unknown = ids - set(new)
+        if a.tick.strip().lower() == "all":
+            tick_ids = set("P%03d" % n for n in range(1, len(units) + 1))
+            print("note: --tick all asserts you read every unit; the gate cannot check that, you are the check")
+        else:
+            tick_ids = parse_ids(a.tick)
+        unknown = tick_ids - set("P%03d" % n for n in range(1, len(units) + 1))
         if unknown:
             u = sorted(unknown)
             print("unknown units (this lesson has %d): %s%s" % (len(units), ", ".join(u[:8]), " ..." if len(u) > 8 else ""))
             return 2
-        write(issues_path, head, units, new)
-        done = sum(1 for v in new.values() if v[0] == "x")
-        print("ticked %d; %d of %d units reviewed" % (len(ids), done, len(new)))
-        return 0
 
-    text = open(a.file, encoding="utf-8").read()
-    units = split_units(text)
-    new = {}
-    kept = 0
+    cov, kept = [], 0
     for n, (sec, body) in enumerate(units, 1):
         pid = "P%03d" % n
         hh = h(body)
-        prev = old.get(pid)
-        if prev and prev[1] == hh and prev[0] == "x":
-            new[pid] = prev
+        preview = " " + body[:60].replace("\n", " ")
+        if pid in tick_ids:
+            cov.append("- [x] %s (%s)%s :: %s" % (pid, hh, preview, a.note.strip()))
+        elif pool.get(hh):
+            rest = pool[hh].pop(0)
+            cov.append("- [x] %s (%s)%s" % (pid, hh, rest if " :: " in rest else preview + " :: carried over"))
             kept += 1
         else:
-            new[pid] = (" ", hh, " " + body[:60].replace("\n", " "))
+            cov.append("- [ ] %s (%s)%s" % (pid, hh, preview))
+
     with open(os.path.join(a.out, "units.md"), "w", encoding="utf-8") as fh:
         fh.write("# Units of %s\n\nRead every unit in order. Section in brackets.\n\n" % os.path.basename(a.file))
         for n, (sec, body) in enumerate(units, 1):
             fh.write("### P%03d [%s]\n%s\n\n" % (n, sec, body))
-    write(issues_path, head, units, new)
-    print("%d units written to %s; %d ticks kept, %d to read" % (len(units), a.out, kept, len(units) - kept))
+    with open(issues_path, "w", encoding="utf-8") as fh:
+        fh.write(kept_text.rstrip("\n") + "\n\n## Coverage\n" + "\n".join(cov) + "\n")
+    done = sum(1 for c in cov if c.startswith("- [x]"))
+    if a.tick:
+        print("ticked %d; %d of %d units reviewed" % (len(tick_ids), done, len(units)))
+    else:
+        print("%d units written to %s; %d ticks carried over, %d to read" % (len(units), a.out, kept, len(units) - kept))
     return 0
-
-
-def write(path, head, units, cov):
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(head.rstrip() + "\n\n## Coverage\n")
-        for n in range(1, len(units) + 1):
-            pid = "P%03d" % n
-            box, hh, rest = cov[pid]
-            fh.write("- [%s] %s (%s)%s\n" % (box, pid, hh, rest))
 
 
 if __name__ == "__main__":

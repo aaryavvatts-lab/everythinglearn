@@ -35,7 +35,7 @@ Use when the level is not known. Goal: place the learner on the concept map, not
 ## How to explain
 
 - **Lead with the point** in one plain sentence ("A derivative measures how fast something is changing at one moment."). Then expand.
-- **One idea per paragraph**, short sentences, active voice. Aim for the reading level in the Brief; default for general learners is about grade 8 to 10, lower for children, higher for specialists. `lesson_lint.py --level N` reports the estimated grade.
+- **One idea per paragraph**, short sentences, active voice. Aim for the reading level in the Brief; default for general learners is about grade 8 to 10, lower for children, higher for specialists. `lesson_lint.py --level N` takes the hardest grade you want and flags only text that is too hard; a low grade is fine (code-heavy lessons and short sentences score low).
 - **Analogies are scaffolding.** Say it is an analogy, show where it maps, and state where it breaks ("A current is like water in a pipe, but electrons do not run out the end of a wire").
 - **Examples before rules** for novices; rule first for experts who need a reference.
 - **Show the why**, not only the what: the reason a rule exists makes it easier to remember and apply.

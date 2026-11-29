@@ -22,7 +22,7 @@ Learner request (verbatim): "<their words>"
 | L8 | Implied | A review schedule exists | OPEN | |
 ```
 
-Status is `OPEN` until Phase 7, then `PASS`, `FAIL` or `BLOCKED` (needs something only the learner can supply). Evidence names a file, quiz result or step. `ledger_check.py` exits non-zero while anything is `OPEN` or `FAIL`. Write requirements so they can be checked.
+Status is `OPEN` until Phase 7, then `PASS`, `FAIL`, `BLOCKED` (needs something only the learner can supply, such as a quiz they have not taken), `N/A` (cannot apply; give the reason) or `WITHHELD` (held back on purpose, for example a graded essay under the integrity rule). The report names every line that is not PASS. Evidence names a file, quiz result or step. `ledger_check.py` exits non-zero while anything is `OPEN` or `FAIL`. Write requirements so they can be checked.
 
 ## Concept Map (`map.md`)
 
@@ -55,7 +55,7 @@ Status is `OPEN` until Phase 7, then `PASS`, `FAIL` or `BLOCKED` (needs somethin
 }
 ```
 
-Item types: `mcq` (`options`, `answer` = index), `multi` (`answer` = list of indexes), `tf` (`answer` = true or false), `numeric` (`answer` = number, optional `tolerance`, `unit`), `short` (`answer`, optional `accept` list), `explain` (open answer graded by you; give `rubric`: a list of points). Every item needs `id`, `objective`, `type`, `prompt`, `explanation`. `difficulty` is 1 to 3. For `explain` items grading is judged: pass a `judgments` file to `grade_quiz.py` (see its help).
+`explain` items need a `rubric`; an optional `answer` is shown as the model answer after the learner self-marks. Item types: `mcq` (`options`, `answer` = index), `multi` (`answer` = list of indexes), `tf` (`answer` = true or false), `numeric` (`answer` = number, optional `tolerance`, `unit`), `short` (`answer`, optional `accept` list), `explain` (open answer graded by you; give `rubric`: a list of points). Every item needs `id`, `objective`, `type`, `prompt`, `explanation`. `difficulty` is 1 to 3. For `explain` items grading is judged: pass a `judgments` file to `grade_quiz.py` (see its help).
 
 ## `cards.json` schema
 
@@ -71,6 +71,19 @@ One fact or idea per card. Prefer a question on the front. No cards that need th
 ## `progress.json`
 
 Written and read by `grade_quiz.py` and `srs.py`. Holds per-objective results by date, mastery labels, card boxes and review dates. Do not hand-edit except to fix a clear mistake.
+
+## `sources.md`
+
+One row per source actually opened:
+
+```markdown
+| ID | Source (title, URL or file) | Opened | Supports | Reliability |
+|----|-----------------------------|--------|----------|-------------|
+| S1 | Official syllabus, board site | 2026-12-01 | topics and weights | primary |
+| S2 | Encyclopedia article | 2026-12-01 | dates in section 2 | tertiary, check against a textbook |
+```
+
+When only a tertiary source is available, or two sources disagree, say so in the lesson ("sources differ on 1882 and 1894; check your textbook") and log the item as `accepted` with a `Reason:` line, or `[TODO-SOURCE]` if it matters for the learner's goal.
 
 ## CHECKS.md template
 
@@ -144,7 +157,7 @@ Problem: Reversed. Photosynthesis takes in carbon dioxide and releases oxygen.
 Fix: Swap the gases; recheck the diagram label.
 ```
 
-Severity: `FATAL` (a central claim or a quiz key is wrong, would teach a falsehood), `MAJOR` (a gap, an unfair or ambiguous question, a misleading simplification), `MINOR` (a fixable slip that does not mislead), `NIT` (style, typo). Status: `open`, `fixed`, `blocked` (needs a fact only the learner can supply), `out-of-scope` (with a `Reason:` line).
+Severity: `FATAL` (a central claim or a quiz key is wrong, would teach a falsehood), `MAJOR` (a gap, an unfair or ambiguous question, a misleading simplification), `MINOR` (a fixable slip that does not mislead), `NIT` (style, typo). Status: `open`, `fixed`, `blocked` (needs a fact only the learner can supply), `accepted` (a known limitation that the lesson states openly, with a `Reason:` line, for example "single source, check your textbook"), `out-of-scope` (with a `Reason:` line).
 
 ## Round 3: independent minds
 
@@ -152,7 +165,7 @@ Both agents are fresh. Give each exactly what is listed and nothing else.
 
 ### Blind learner prompt
 
-> You are a learner at this level: <level>. Study the lesson below, then answer the quiz as best you can using only what the lesson taught you plus ordinary background knowledge for that level. For each question give your answer and a confidence (sure, unsure, guess). Afterwards list anything in the lesson that confused you or that you needed but did not find. Lesson: <lesson.md>. Quiz (no answers): <questions only>.
+> (Create the key-free quiz with `scripts/quiz_blind.py`.) You are a learner at this level: <level>. Study the lesson below, then answer the quiz as best you can using only what the lesson taught you plus ordinary background knowledge for that level. For each question give your answer and a confidence (sure, unsure, guess). Afterwards list anything in the lesson that confused you or that you needed but did not find. Lesson: <lesson.md>. Quiz (no answers): <questions only>.
 
 Compare to the key. Each wrong answer: a lesson gap, a bad question or a wrong key. Record which, and fix it.
 

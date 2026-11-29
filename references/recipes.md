@@ -77,6 +77,13 @@ Contents: LEARN · EXPLAIN · UNDERSTAND · PRACTICE · QUIZ · EXAM · REVIEW �
 5. Check the finished attempt for errors and reasoning gaps without rewriting it. Essays: structure and evidence feedback, not prose (`assignment-scaffold`).
 6. Label the run `TEACH` in the report and say what was withheld. Skip the solution-based checks (there is no submittable solution); still run Round 1 and 2 on the teaching material.
 
+**Where the line is for a graded task:**
+- Allowed: explaining the concepts; background facts (names, dates, definitions) a learner needs to understand the topic; parallel worked examples on a different topic; blank scaffolds (claim, evidence, explain, link) with no content filled in; feedback on the learner's own draft (accuracy, structure, reasoning gaps) without rewriting it.
+- Withheld: a thesis or topic sentences for their prompt, any paragraph prose, an argument or ranking that is the conclusion of their task, a map that pairs specific evidence with their specific claims, a finished solution.
+- Quiz items test understanding of the concepts ("what is an alliance, and what did it commit a country to?"), never the task's own conclusion ("which cause was most important?").
+- A helper that writes text (for example `assignment-scaffold` asking for a locked thesis) is used for its structure only; the thesis stays the learner's.
+- The Ledger line for the task itself is `WITHHELD`, with the reason; the report says so.
+
 ## COURSE (a full curriculum or study plan)
 
 1. Audience, level, outcomes, time, constraints (`curriculum-designer`, `course-material-creator`, `alterlab-teaching-design`, `backwards-design-unit-planner`).

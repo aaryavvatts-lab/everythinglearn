@@ -2,13 +2,16 @@
 """Grade a learner's answers against quiz.json and assign evidence-based mastery labels. Standard library only.
 
   grade_quiz.py quiz.json answers.json [--judgments j.json] [--hints h.json]
-                [--progress progress.json] [--date YYYY-MM-DD] [--json out.json]
+                [--progress progress.json] [--date YYYY-MM-DD] [--json out.json] [--dry-run]
 
 answers.json   {"Q1": 1, "Q2": "oxygen", "Q3": [0, 2], "Q4": true, "Q5": 3.14, "Q6": "free text"}
 judgments.json {"Q6": 0.75, "Q2": true}  your own grading for explain items, or for short answers that did not
                match exactly (true / false, or a score from 0 to 1). Unjudged open items are reported as UNGRADED
                and are not counted as wrong; the objective is then marked incomplete.
 hints.json     {"Q3": 2} number of hints used. A correct answer that needed hints earns half credit.
+
+--dry-run     test the pipeline with an answers file you made up. Prints a banner, refuses --progress, and
+              saves nothing, so invented answers can never be mistaken for the learner's results.
 
 Labels per objective: Gap (<50%), Shaky (50-79), Solid (80-89), Strong (90+). Mastered needs a passing
 (90+) result on an EARLIER day in the progress file and another one today. --progress stores the session.
@@ -74,7 +77,13 @@ def main():
     ap.add_argument("--progress")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--json")
+    ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    if a.dry_run and a.progress:
+        print("error: --dry-run never saves; drop --progress")
+        return 2
+    if a.dry_run:
+        print("*** DRY RUN: invented answers, NOT learner results. Nothing is saved. ***\n")
     try:
         quiz = json.load(open(a.quiz, encoding="utf-8"))
         answers = json.load(open(a.answers, encoding="utf-8"))
@@ -139,6 +148,8 @@ def main():
         print("re-teach and retest: " + ", ".join(weak))
     if any(r["label"] == "Strong" for r in out.values()):
         print("Strong objectives become Mastered only if they pass again on a later day.")
+    if a.dry_run:
+        print("\n*** DRY RUN: these are not learner results. ***")
     if a.progress:
         prog["sessions"].append({"date": a.date, "quiz": quiz.get("title", ""), "objectives": out, "overall": overall})
         for oid, r in out.items():

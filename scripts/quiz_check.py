@@ -118,11 +118,11 @@ def main():
                 F("%s: explain needs a rubric list of at least 2 points" % iid)
     for o in sorted(oids - tested):
         F("objective %s has no item" % o)
-    if mcq_n >= 4:
+    if mcq_n >= 6:
         top = max(positions.count(i) for i in set(positions))
-        if top / float(mcq_n) > 0.6:
+        if top >= 4 and top / float(mcq_n) > 0.6:
             W("answer positions are lopsided (%d of %d mcq share one position)" % (top, mcq_n))
-        if longest_right / float(mcq_n) > 0.7:
+        if longest_right >= 4 and longest_right / float(mcq_n) > 0.7:
             W("the longest option is correct in %d of %d mcq items; test-wise learners will guess it" % (longest_right, mcq_n))
     for i in range(len(prompts)):
         for j in range(i + 1, len(prompts)):

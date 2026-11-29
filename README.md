@@ -81,11 +81,12 @@ All plain Python 3 or bash, standard library only. Run them on their own any tim
 |---|---|
 | `lesson_lint.py` | Objectives, worked example, recap, untested objectives, placeholders, `[TODO-SOURCE]`, reading level |
 | `quiz_check.py` | Schema, keys in range, explanations, duplicates, lopsided answer positions, untested objectives |
+| `quiz_blind.py` | Exports the quiz without answers for the blind-learner check |
 | `cards_check.py` | Flashcard schema, duplicates, cloze syntax, one-idea-per-card; exports an Anki file with `--anki` |
-| `lesson_review.py` | Numbers every paragraph (P001...) for the teacher's read; un-ticks any unit you edit |
+| `lesson_review.py` | Numbers every paragraph (P001...) for the teacher's read; ticks follow the text, so edits un-tick only what changed and issue blocks are never lost |
 | `issue_register.py` | Summarises issues and gates on open FATAL or MAJOR issues and unread units |
 | `ledger_check.py` | Grades the Learning Ledger |
-| `grade_quiz.py` | Grades answers, handles hints and judged answers, assigns mastery labels, saves progress |
+| `grade_quiz.py` | Grades answers, handles hints and judged answers, assigns mastery labels, saves progress; `--dry-run` tests the pipeline with invented answers safely |
 | `srs.py` | Expanding review schedules anchored to an exam date; SM-2 card scheduling |
 | `build_study_page.py` | Builds the offline single-file study page; `--check` verifies it makes no network requests |
 | `check_skills.sh` | Which catalog skills and tools are installed |

@@ -6,12 +6,14 @@
 --gate exits 1 while any FATAL or MAJOR issue is `open`, while any Coverage unit is unticked, or while a
 ticked unit has no note (tick units with: lesson_review.py FILE --out DIR --tick P001-P009 --note "what you checked").
 A blocked FATAL or MAJOR does not fail the gate but is printed, because it needs the learner.
+Statuses: open, fixed, blocked (needs something only the learner can supply), accepted (a known limitation that is
+stated in the lesson, with a Reason: line, e.g. a single-source fact), out-of-scope (real but not asked for).
 """
 import argparse
 import re
 import sys
 
-BLOCK = re.compile(r"^## (\w+) \| (FATAL|MAJOR|MINOR|NIT) \| (open|fixed|blocked|out-of-scope)\s*$", re.M)
+BLOCK = re.compile(r"^## (\w+) \| (FATAL|MAJOR|MINOR|NIT) \| (open|fixed|blocked|accepted|out-of-scope)\s*$", re.M)
 COV = re.compile(r"^- \[( |x)\] (P\d+) \([0-9a-f]{8}\)(.*)$", re.M)
 
 
@@ -34,7 +36,7 @@ def main():
         if sev in ("FATAL", "MAJOR") and status == "blocked":
             blocked.append(iid)
     for sev in ("FATAL", "MAJOR", "MINOR", "NIT"):
-        row = ", ".join("%d %s" % (counts[(sev, s)], s) for s in ("open", "fixed", "blocked", "out-of-scope") if (sev, s) in counts)
+        row = ", ".join("%d %s" % (counts[(sev, s)], s) for s in ("open", "fixed", "blocked", "accepted", "out-of-scope") if (sev, s) in counts)
         print("%-6s %s" % (sev, row or "none"))
     cov = COV.findall(text)
     unread = [pid for box, pid, _ in cov if box == " "]
