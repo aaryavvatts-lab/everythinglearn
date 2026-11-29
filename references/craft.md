@@ -65,7 +65,7 @@ In teach mode for graded work, stop at step 3 and never complete the learner's a
 - **Stem** is clear and complete; no negatives like "which is NOT" unless the objective needs it, and then bold the NOT.
 - **Multiple choice:** one clearly best answer, three or four plausible distractors built from real misconceptions (not silly options), similar length, no "all of the above", answer positions varied.
 - **Short answer:** state the expected form and list accepted variants in `accept`.
-- **Numeric:** give units and tolerance.
+- **Numeric:** give units and a tolerance, and accept plain numbers only. If the natural answer is an expression (2^23, a fraction), use a `short` item with an `accept` list instead, so a correct answer is not marked wrong for its format.
 - **Explain/justify questions** need a rubric of 2 to 4 points the answer must contain.
 - Mix difficulty (about 30 percent easy, 50 medium, 20 hard) and include at least one transfer item per objective set.
 - **Every item has an explanation** that says why the right answer is right and, for multiple choice, why the common wrong choice is wrong.

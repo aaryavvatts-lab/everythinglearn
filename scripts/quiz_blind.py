@@ -35,8 +35,10 @@ def main():
                 out.append("   %s) %s" % (chr(65 + i), o))
         elif t == "tf":
             out.append("   True or False?")
-        elif t == "numeric" and it.get("unit"):
-            out.append("   (give the answer in %s)" % it["unit"])
+        elif t == "numeric":
+            tol = it.get("tolerance", 0)
+            unit = (" in %s" % it["unit"]) if it.get("unit") else ""
+            out.append("   (give a number%s; %s)" % (unit, ("answers within +/-%s count" % tol) if tol else "give it exactly, as a plain number"))
         out.append("")
     text = "\n".join(out)
     if a.out:
